@@ -29,7 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .eta button[aria-pressed=true]{background:var(--bg);border-color:var(--azul)}.eta .alto b{color:var(--r)}
 .fil{display:flex;flex-wrap:wrap;gap:10px;padding-block:14px}.fil input,.fil select{min-height:44px;border:1px solid var(--lin);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px}.fil input{flex:1 1 240px}.fil select{flex:1 1 150px;max-width:230px}@media(max-width:600px){.fil select{max-width:none}}
 .li{list-style:none;margin:0 0 40px;padding:0}
-.li button{width:100%;border:0;border-top:1px solid var(--lin);background:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.5fr) 124px minmax(0,1.7fr) 104px 110px;gap:4px 16px;align-items:center;padding:12px 8px}
+.li button{width:100%;border:0;border-top:1px solid var(--lin);background:none;text-align:left;display:grid;grid-template-columns:minmax(0,1.4fr) 140px minmax(0,1.7fr) 104px 110px;gap:4px 16px;align-items:center;padding:12px 8px}
 .li button:hover{background:var(--sup)}.li b{font-weight:600}.li .cl{overflow-wrap:anywhere}
 .bar{display:block;height:6px;border-radius:3px;background:var(--lin);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--azul)}
 @media(max-width:820px){.li button{grid-template-columns:minmax(0,1fr) auto}.li .fr{grid-column:1/-1}.li .al{grid-column:1/-1}}
@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <div class="w" id="usu"></div>
 <main id="lista"><div class="w"><div class="cab"><h1>Notas de pedido</h1><div class="fre s" id="fre"></div></div></div>
  <div class="eta" id="eta" role="group" aria-label="Filtrar por etapa"></div>
- <div class="w"><div class="fil"><input id="q" type="search" placeholder="Buscar código o nombre de cliente, NP o artículo" aria-label="Buscar código o nombre de cliente, NP o artículo"><select id="ven" aria-label="Vendedor"></select><select id="ale" aria-label="Alertas"><option value="">Todas las alertas</option><option value="3">Solo urgentes</option><option value="2">Con alguna alerta</option><option value="f">Entregado sin facturar</option></select><select id="ord" aria-label="Orden"><option value="u">Primero lo urgente</option><option value="f">Por fecha pedida</option><option value="c">Por cliente</option><option value="n">Más nuevas</option></select></div>
+ <div class="w"><div class="fil"><input id="q" type="search" placeholder="Buscar código o nombre de cliente, NP o artículo" aria-label="Buscar código o nombre de cliente, NP o artículo"><select id="ven" aria-label="Vendedor"></select><select id="ale" aria-label="Alertas"><option value="">Todas las alertas</option><option value="3">Solo urgentes</option><option value="2">Con alguna alerta</option><option value="d">Demoradas o frenadas</option><option value="f">Entregado sin facturar</option></select><select id="ord" aria-label="Orden"><option value="u">Primero lo urgente</option><option value="f">Por fecha pedida</option><option value="c">Por cliente</option><option value="n">Más nuevas</option></select></div>
  <p class="s mut" id="cta"></p><ul class="li" id="li"></ul></div></main>
 <style>
 .fic{padding-block:14px 48px}.fic header{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-end;margin:14px 0}
@@ -57,7 +57,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .fic form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:10px 0}.fic form label{display:grid;gap:4px;font-size:13px;flex:1 1 170px}
 .fic summary{cursor:pointer;color:var(--azul);padding:10px 0;font-size:14px}.man{background:var(--sup);border-radius:8px;padding:8px 12px;margin:8px 0}.lk{border:0;background:none;color:var(--azul);text-decoration:underline;min-height:32px;padding:0 6px}
 .not{background:var(--sup);border-radius:10px;padding:16px 18px;margin:10px 0 26px}.nt{border-bottom:1px solid var(--lin);padding:8px 0;overflow-wrap:anywhere}.nt p:first-child{white-space:pre-wrap}
-.rep{margin-top:10px}.rep p{margin-top:4px}.rep a{color:var(--azul)}.fa{color:var(--r)}.rb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--lin)}.rb i{background:var(--azul)}.rb u{background:light-dark(#8A97A5,#64727f)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}.dec{margin-top:10px}.dec ol{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}.dec li{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.dec .t,.tg .t{white-space:normal}.rep{margin-top:10px}.rep p{margin-top:4px}.rep a{color:var(--azul)}.fa{color:var(--r)}.rb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--lin)}.rb i{background:var(--azul)}.rb u{background:light-dark(#8A97A5,#64727f)}
 .fic form .ck{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-height:44px}.fic .ck input{min-height:0;width:20px;height:20px}
 </style>
 <main id="ficha" class="w fic" hidden></main>
@@ -80,6 +80,10 @@ function entregaStatus(p){
   return '';
 }
 
+/* Decorado: el código termina en dos dígitos; sin ellos es el semielaborado (BT05760045ADBLASTN01 > BT05760045ADBLASTN). */
+const semiDe=c=>{const m=String(c).match(/^((?:BT|BD|PT|VA)\d{6,8}[A-Z]+)\d{2}$/);return m?m[1]:''};
+const tipoDec=d=>/\b(eti|etiq|et)\b/i.test(d)?'Etiquetado':/\bimp\b|impre|serig/i.test(d)?'Serigrafía / impresión':'';
+
 /* Paso 1: cruza las fuentes por NP. */
 function cruzar(R){
   const M={},cab={};
@@ -96,14 +100,21 @@ function cruzar(R){
   }
   for(const k in cab)if(cab[k]['Req. Aut.']==='Si'&&cab[k]['Aut.']!=='Si')abrir(k);
 
-  const stock={},canal={};
+  const stock={},canal={},oc={};
   for(const s of R.st)stock[s['Cód. Artículo']]=(stock[s['Cód. Artículo']]||0)+Math.max(0,nro(s['Stock Actual']));
+  for(const s of R.st)oc[s['Cód. Artículo']]=(oc[s['Cód. Artículo']]||0)+nro(s['En Ord. Com.']);
   for(const a of R.art)canal[a.cod]=a.canal;
-  for(const l of Object.values(M).flatMap(n=>n.lineas))l.stock=stock[l.cod]||0,l.canal=canal[l.cod]||'';
+  for(const l of Object.values(M).flatMap(n=>n.lineas))l.stock=stock[l.cod]||0,l.canal=canal[l.cod]||'',l.oc=oc[l.cod]||0;
 
+  for(const l of Object.values(M).flatMap(n=>n.lineas)){l.base=semiDe(l.cod);l.semi=[];if(l.base)l.stBase=stock[l.base]||0}
   for(const o of R.ops)if(!/termin|cancel|cortad/.test(o.estado))for(const x of o.lineas||[]){
-    const n=M[x.np],l=n&&(n.lineas.find(l=>l.ren===x.ren)||n.lineas.find(l=>l.cod===x.cod));
-    if(l)l.ops.push({id:o.id,estado:o.estado,planta:o.planta,fin:o.finEstimado,cant:nro(x.cantidad),oct:o.oct});
+    const n=M[x.np],p={id:o.id,estado:o.estado,planta:o.planta,fin:o.finEstimado,cant:nro(x.cantidad),oct:o.oct,
+      dTipo:o.decoradoTipo||'',dLugar:o.decoradoLugar==='fadep'?'FADEP':o.decoradoProveedor||'',dOct:o.octDecorado||'',ins:o.insumos||'',insF:o.insumosFecha||''};
+    const deBase=(n?n.lineas:x.np?[]:Object.values(M).flatMap(n=>n.lineas)).filter(l=>l.base&&l.base===x.cod);
+    if(deBase.length){for(const l of deBase)l.semi.push({...p,sinNP:!n});continue}
+    const l=n&&(n.lineas.find(l=>l.ren===x.ren)||n.lineas.find(l=>l.cod===x.cod));
+    if(!l)continue;
+    if(p.dTipo){l.base=l.base||l.cod;l.stBase=l.base===l.cod?0:stock[l.base]||0;l.semi.push(p)}else l.ops.push(p);
   }
   const porNum={};for(const n of Object.values(M))(porNum[n.num]=porNum[n.num]||[]).push(n);
   for(const p of R.cob){const c=porNum[digitos(p.numPedido)];if(!c)continue;
@@ -119,9 +130,16 @@ const vigente=(a,hoy)=>!a.bajaPor&&(!a.hasta||a.hasta>=hoy);
 /* Reparto del stock de cada artículo: primero lo asignado a mano, después por fecha pedida más antigua.
    Se rehace entero ante cada cambio. Las NP sin autorizar no reservan. ext: reservado por NP que no están en la muestra. */
 function repartir(out,aj,hoy,ext={}){
-  const cods={},man={};
+  const cods={},man={},seg={},AR={produccion:'Producción',compras:'Compra',personalizacion:'Personalización',despacho:'Despacho'};
+  for(const n of out){n.av={};for(const l of n.lineas)l.av={}}
   for(const a of aj)if(vigente(a,hoy)){
     if(a.tipo==='stock')man[a.np+'|'+a.ren]=a;
+    if(a.tipo==='decorado')seg[a.np+'|'+a.ren]=a;
+    if(a.tipo==='aviso'){
+      let v={};try{v=JSON.parse(a.valor)}catch{}
+      const n=out.find(n=>n.k===a.np),l=n&&a.ren&&n.lineas.find(l=>l.ren===a.ren),z={...v,a,nom:AR[v.area]};
+      if(n&&v.area==='despacho')n.av.despacho=z;else if(l&&z.nom)l.av[v.area]=z;
+    }
     if(a.tipo==='cobranza'){const n=out.find(n=>n.k===a.np);if(n)n.cobMan=a}
   }
   for(const n of out)for(const l of n.lineas){l.n=n;l.asig=0;l.otras=[];l.man=null;(cods[l.cod]=cods[l.cod]||[]).push(l)}
@@ -140,51 +158,116 @@ function repartir(out,aj,hoy,ext={}){
       l.comp=fuera+l.otras.reduce((s,x)=>s+x.asig,0);
     }
   }
+  /* Semielaborado: el stock que no usa quien lo compra sin decorar se reparte por fecha pedida. */
+  const pozo={};
+  for(const l of out.flatMap(n=>n.lineas).filter(l=>l.base&&l.pen>0&&l.n.aut).sort((a,b)=>a.fped<b.fped?-1:a.fped>b.fped?1:0)){
+    const a=seg[l.n.k+'|'+l.ren],d={};if(a){try{Object.assign(d,JSON.parse(a.valor))}catch{}l.segui=a}
+    const o=l.semi.find(o=>o.dTipo||o.dLugar||o.dOct||o.ins)||{};
+    l.d={tipo:d.tipo||o.dTipo||tipoDec(l.det),lugar:d.lugar||o.dLugar||'',ins:d.ins||{pendiente:'falta',llega:'pedidos',comprado:'ok'}[o.ins]||(/trae las etiq/i.test(l.obs)?'cliente':''),insF:d.insF||o.insF||'',oct:d.oct||o.dOct||'',dias:nro(d.dias),fin:d.fin||''};
+    if(!(l.base in pozo))pozo[l.base]=l.base===l.cod?0:Math.max(0,l.stBase-(cods[l.base]||[]).reduce((s,x)=>s+x.asig,0));
+    const falta=l.pen-l.asig;
+    l.envi=Math.min(falta,Math.max(0,nro(d.env)-Math.max(0,l.asig+l.ent-nro(a&&a.ref))));
+    l.semiAsig=Math.min(falta-l.envi,pozo[l.base]);pozo[l.base]-=l.semiAsig;
+  }
   return out;
 }
 
+/* Situación de un renglón decorado: devuelve los pasos y lo que lo frena, primero lo más urgente. */
+function decorado(l){
+  const pr=enMarcha(l.av.produccion),cm=enMarcha(l.av.compras),pe=activo(l.av.personalizacion);
+  if(cm){if(!l.d.ins||l.d.ins==='falta')l.d.ins='pedidos';if(cm.fecha)l.d.insF=cm.fecha}
+  if(pe&&pe.fecha)l.d.fin=pe.fecha;
+  const d=l.d,mm=x=>x.toLocaleString('es-AR'),dm=x=>x.slice(8,10)+'/'+x.slice(5,7),P=[],F=[];
+  const op0=l.semi.find(o=>o.estado==='en_proceso')||l.semi.find(o=>o.estado==='firme')||l.semi[0],op=pr?{...(op0||{id:'En marcha según '+pr.a.por,estado:'informado'}),fin:pr.fecha||(op0&&op0.fin)||''}:op0,semiF=l.falta-l.envi-l.semiAsig,ext=d.lugar&&d.lugar!=='FADEP',todoEnv=l.envi>=l.falta;
+  const paso=(n,c,x,s)=>P.push({n,c,x,s:s||''}),freno=(c,t,q)=>F.push({c,t,q});
+  const hayS=[l.envi&&mm(l.envi)+' u ya enviadas a personalizar',l.semiAsig&&mm(l.semiAsig)+' u en stock'].filter(Boolean).join(', ');
+  if(semiF<=0)paso('Semielaborado','v',todoEnv?'Enviado a personalizar':'Disponible',hayS);
+  else if(op){paso('Semielaborado','a',op.estado==='en_proceso'?'En producción':op.estado==='informado'?'En marcha':'En cola de producción',op.id+(op.sinNP?' (sin NP asignada)':'')+(op.fin?' · fin estimado '+dm(op.fin):' · sin fecha de fin')+(hayS?' · '+hayS:''));freno('fabricacion','con semielaborado '+(op.estado==='en_proceso'?'en producción':op.estado==='informado'?'en marcha':'en cola de producción'),'Producción')}
+  else{paso('Semielaborado','r','Falta: '+mm(semiF)+' u','Sin OP: activar producción'+(hayS?' · '+hayS:''));freno('activar','sin semielaborado, activar producción','Producción')}
+  if(todoEnv||(l.oc>=l.falta&&!d.ins))paso('Insumos',todoEnv?'v':'g',todoEnv?'Entregados':'Sin informar');
+  else if(d.ins==='ok')paso('Insumos','v','Disponibles');
+  else if(d.ins==='cliente')paso('Insumos',d.insF?'a':'g','Los trae el cliente',d.insF?'Llegan '+dm(d.insF):'Sin fecha de llegada');
+  else if(d.ins==='pedidos'){paso('Insumos','a','Pedidos',d.insF?'Llegan '+dm(d.insF):'Sin fecha de llegada');freno('comprar','con insumos pedidos','Compras')}
+  else if(d.ins==='falta'){paso('Insumos','r','Faltan','Activar compra');freno('activar','sin insumos, activar compra','Compras')}
+  else{paso('Insumos','a','Sin informar','Confirmar etiquetas o película');freno('activar','con insumos sin informar','Compras')}
+  if(d.lugar==='FADEP')paso('OCT','g','No requiere','Se hace en FADEP');
+  else if(d.oct||l.oc>0)paso('OCT','v','Activa',(d.oct?'N° '+d.oct:'Global registra '+mm(l.oc)+' u')+(ext?' · '+d.lugar:''));
+  else if(ext){paso('OCT','r','Falta activar',d.lugar);freno('activar','sin OCT, activarla','Compras')}
+  else{paso('OCT','a','Sin definir','Falta indicar dónde se personaliza');freno('activar','sin definir dónde se personaliza','Producción')}
+  const enDec=todoEnv||(l.oc>=l.falta&&semiF<=0);
+  const fechas=[semiF>0?(op&&op.fin||null):'',/pedidos|cliente/.test(d.ins)&&!todoEnv?(d.insF||null):''];
+  l.finDec=d.fin||(d.dias&&!fechas.includes(null)&&(enDec||!F.some(f=>f.c==='activar'))?masDias([hoyM,...fechas].sort().pop(),d.dias):'');
+  if(enDec)F.length=0;
+  paso('Personalización',l.envi||enDec?'a':'g',todoEnv?'En proceso':l.envi?'En proceso: '+mm(l.envi)+' u':enDec?'Con OCT activa':'Sin empezar',[d.tipo,d.lugar].filter(Boolean).join(' · '));
+  paso('Listo para despachar',l.finDec?'a':'g',l.finDec?dm(l.finDec)+' estimado':'Sin fecha',l.finDec?(d.fin?'Fecha comprometida':'Calculado con '+d.dias+' días de personalización'):'Falta la fecha o los días de personalización');
+  if(!F.length)freno('decorado',enDec?'en proceso':'con todo listo para personalizar','Producción');
+  const orden=['activar','comprar','fabricacion','decorado'];F.sort((a,b)=>orden.indexOf(a.c)-orden.indexOf(b.c));
+  return {P,F};
+}
+/* Una novedad cuenta mientras no esté resuelta. */
+const activo=v=>v&&v.estado!=='resuelto'?v:null;
+/* Frenado avisa, pero no cuenta como activado. */
+const enMarcha=v=>v&&/curso|demorado/.test(v.estado)?v:null;
+let hoyM='';
+
 /* Paso 2: calcula etapa, freno y alertas de cada NP. sinCob: Cobranzas no respondió. */
-function evaluar(out,hoy,sinCob){
+function evaluar(out,hoy,sinCob,sinProd){
+  hoyM=hoy;
   for(const n of out){
     const L=n.lineas,suma=k=>L.reduce((s,l)=>s+l[k],0);
     n.ped=suma('ped');n.ent=suma('ent');n.fact=suma('fact');n.pen=suma('pen');n.pct=n.ped?Math.min(100,Math.floor(n.ent/n.ped*100)):0;
     n.fped=L.filter(l=>l.pen>0&&l.fped).map(l=>l.fped).sort()[0]||'';
     for(const l of L){
       const falta=l.pen-l.asig,op=l.ops.find(o=>o.estado==='en_proceso')||l.ops.find(o=>o.estado==='firme')||l.ops[0];
-      l.falta=falta;l.op=op;
-      l.sit=l.pen<=0?'entregado':falta<=0?'stock':op?'produccion':l.canal==='compra'?'comprar':'sinop';
+      const vp=enMarcha(l.av.produccion),vc=enMarcha(l.av.compras);
+      l.falta=falta;l.op=op;l.finC=vc&&vc.fecha||'';
+      l.sit=l.pen<=0?'entregado':falta<=0?'stock':op?'produccion':l.d?'decorado':l.canal==='compra'?(l.oc>0||vc?'comprar':vp?'produccion':'sincompra'):vp?'produccion':vc?'comprar':'sinop';
+      if(l.sit==='produccion'&&vp)l.op={...(op||{id:'En marcha según '+vp.a.por,estado:'informado',planta:''}),fin:vp.fecha||(op&&op.fin)||''};
+      l.dec=l.sit==='decorado'?decorado(l):null;
     }
-    const hay=s=>L.filter(l=>l.sit===s).length;
     const cta=/cta\.? ?cte|\bEOM\b|transferencia bancaria 30/i.test(n.pago);
     n.cob=n.cobr||(cta?'CTA_CTE':sinCob?'SIN_DATO':'SIN_REGISTRO');
     n.cobCalc=n.cob;if(n.cobMan)n.cob=n.cobMan.valor;
     n.cobOk=/AUTORIZADO|REMITIDO|CTA_CTE|SIN_DATO/.test(n.cob);
     n.desp.sort((a,b)=>a.fecha<b.fecha?-1:1);
     n.prox=n.desp.find(d=>d.fecha>=hoy)||n.desp.find(d=>!d.fecha);
-    const fines=L.filter(l=>l.sit==='produccion').map(l=>l.op.fin).filter(Boolean).sort();n.fin=fines[fines.length-1]||'';
-    const r=(e,f,q)=>{n.etapa=e;n.freno=f;n.resp=q};
-    const pl=(c,s,p)=>c+' '+(c===1?s:p);
-    if(!n.aut)r('autorizar','Falta autorizar en Global','Pablo / Fabricio');
-    else if(L.length&&L.every(l=>l.pen<=l.ped*.02))r('saldo','Saldo de '+n.pen.toLocaleString('es-AR')+' u, definir si se cierra','Ventas');
-    else if(hay('sinop'))r('producir',pl(hay('sinop'),'artículo','artículos')+(L.filter(l=>l.sit==='sinop').every(l=>l.stock>0)?' con stock insuficiente o comprometido, sin OP vinculada':' sin stock ni OP vinculada'),'Producción');
-    else if(hay('comprar'))r('comprar',pl(hay('comprar'),'artículo','artículos')+' de compra sin stock','Compras');
-    else if(hay('produccion'))r('fabricacion',pl(hay('produccion'),'artículo','artículos')+' en plan de producción'+(n.fin?', fin '+n.fin.slice(8,10)+'/'+n.fin.slice(5,7):', sin fecha de fin'),'Producción');
-    else if(!n.cobOk)r('cobrar',n.cob==='SIN_REGISTRO'?'Completo en stock, sin registro en Cobranzas':'Completo en stock, Cobranzas no autoriza','Cobranzas');
-    else if(!n.prox||!n.prox.fecha)r('despachar','Completo y habilitado, falta '+(n.prox?'la fecha de despacho':'programar el despacho'),'Logística');
-    else r('programada','Completo, despacho '+n.prox.fecha.slice(8,10)+'/'+n.prox.fecha.slice(5,7),'Logística');
+    const fines=L.filter(l=>l.sit==='produccion'||l.sit==='comprar'||l.dec).map(l=>l.dec?l.finDec:l.sit==='comprar'?l.finC:l.op.fin).filter(Boolean).sort();n.fin=fines[fines.length-1]||'';
+    const r=(e,f,d,q)=>{n.etapa=e;n.freno=f;n.det=d;n.resp=q};
+    const pl=(c,s,p)=>c+' '+(c===1?s:p),dm=x=>x.slice(8,10)+'/'+x.slice(5,7);
+    const K=[];/* qué falta, agrupado */
+    const suma2=(c,t,q,d)=>{const x=K.find(x=>x.t===t);x?x.n++:K.push({c,t,q,d,n:1})};
+    for(const l of L){
+      if(l.sit==='sinop')suma2('activar',sinProd?'sin datos de Producción':'sin OP, activar producción','Producción');
+      if(l.sit==='sincompra')suma2('activar','sin compra informada, activar compra','Compras');
+      if(l.sit==='comprar')suma2('comprar','en compras','Compras');
+      if(l.sit==='produccion')suma2('fabricacion',l.op.estado==='en_proceso'?'en producción':l.op.estado==='informado'?'en marcha':'en cola de producción','Producción');
+      if(l.dec)suma2(l.dec.F[0].c,l.dec.F[0].t,l.dec.F[0].q,true);
+    }
+    const falta=K.length,ORD=['activar','comprar','fabricacion','decorado'];K.sort((a,b)=>ORD.indexOf(a.c)-ORD.indexOf(b.c));
+    const conFin=L.filter(l=>l.sit!=='stock'&&l.sit!=='entregado');n.finOk=conFin.length>0&&conFin.every(l=>l.dec?l.finDec:l.sit==='comprar'?l.finC:l.sit==='produccion'&&l.op.fin);
+    n.lista=n.aut&&L.length>0&&!falta&&n.cobOk;
+    if(!n.aut)r('autorizar','NP sin autorizar','Falta el OK en Global','Pablo / Fabricio');
+    else if(L.length&&L.every(l=>l.pen<=l.ped*.02))r('saldo','Saldo mínimo','Quedan '+n.pen.toLocaleString('es-AR')+' u, definir si se cierra','Ventas');
+    else if(falta){
+      const d=K.map(x=>pl(x.n,x.d?'personalizado':'artículo',x.d?'personalizados':'artículos')+' '+x.t).concat(n.finOk?'fin estimado '+dm(n.fin):n.fin?'fin no antes del '+dm(n.fin)+', faltan fechas':'sin fecha de fin').join(' · ');
+      r(K[0].c,'Falta stock',d,[...new Set(K.filter(x=>x.c===K[0].c).map(x=>x.q))].join(' / '));
+    }
+    else if(!n.cobOk)r('cobrar','Espera Cobranzas','Stock completo, '+(n.cob==='NO_ENTREGAR'?'Cobranzas no autoriza la entrega':n.cob==='SIN_CONDICION'?'falta la condición de pago en Cobranzas':'sin registro en Cobranzas'),'Cobranzas');
+    else if(n.prox&&n.prox.fecha)r('programada','Lista para despachar','Despacho '+dm(n.prox.fecha)+(n.prox.sem?' · '+n.prox.sem:''),'Logística');
+    else r('despachar','Lista para despachar',n.prox?'Falta la fecha de despacho':'Falta programar el despacho','Logística');
 
     const A=(g,t)=>n.alertas.push({g,t});
-    if(!n.aut)A(3,'Sin autorizar hace '+pl(dias(n.emi,hoy),'día','días'));
+    if(!n.aut)A(3,'NP sin autorizar hace '+pl(dias(n.emi,hoy),'día','días'));
     const lista=/cobrar|despachar|programada|saldo/.test(n.etapa);
     if(n.fped){const d=dias(hoy,n.fped);
       if(d<0)A(2,'Fecha pedida vencida hace '+pl(-d,'día','días'));
-      else if(d<=10&&!lista)A(2,'Fecha pedida en '+pl(d,'día','días')+' y todavía no está completa')}
-    if(n.fin&&n.fin<hoy)A(2,'El fin estimado de producción ya venció');
-    else if(n.fin&&n.fped&&n.fin>n.fped&&n.fped>=hoy)A(2,'Producción termina después de la fecha pedida');
+      else if(d<=10&&!lista)A(2,'Fecha pedida en '+pl(d,'día','días')+' y todavía falta stock')}
+    if(fines[0]&&fines[0]<hoy)A(2,'Hay una fecha estimada de fin ya vencida');
+    if(n.fin&&n.fped&&n.fin>n.fped&&n.fped>=hoy)A(2,'La fecha estimada de fin es posterior a la fecha pedida');
     if(n.prox&&n.prox.fecha){
       const g=n.prox.sem==='Firme'?3:2,q='Despacho del '+n.prox.fecha.slice(8,10)+'/'+n.prox.fecha.slice(5,7)+(n.prox.sem?' ('+n.prox.sem+')':'');
-      if(n.aut&&!lista)A(g,q+': falta mercadería');
-      if(!n.cobOk)A(g,q+': '+(n.cob==='NO_ENTREGAR'?'Cobranzas no autoriza':'sin registro en Cobranzas'));
+      if(n.aut&&!lista)A(g,q+': falta stock');
+      if(!n.cobOk)A(g,q+': '+(n.cob==='NO_ENTREGAR'?'Cobranzas no autoriza la entrega':'sin registro en Cobranzas'));
     }
     if(L.some(l=>l.ent>l.fact))A(1,'Entregado sin facturar: '+L.reduce((s,l)=>s+Math.max(0,l.ent-l.fact),0).toLocaleString('es-AR')+' u');
     if(n.cobMan)A(1,'Cobranzas en estado provisorio por '+n.cobMan.por+', vence el '+n.cobMan.hasta.slice(8,10)+'/'+n.cobMan.hasta.slice(5,7));
@@ -193,8 +276,15 @@ function evaluar(out,hoy,sinCob){
       if(l.asig<(l.auto||0)&&M.length)A(3,'Perdió '+(l.auto-l.asig).toLocaleString('es-AR')+' u de '+l.det+': se asignaron a mano a la NP '+M.map(x=>x.k).join(' y '));
       else if(l.falta>0&&l.comp&&l.stock)A(2,'Stock comprometido: de '+l.stock.toLocaleString('es-AR')+' u de '+l.det+', '+l.comp.toLocaleString('es-AR')+' están asignadas a otras NP. A esta le faltan '+l.falta.toLocaleString('es-AR'));
     }
+    n.avs=[n.av.despacho,...L.flatMap(l=>Object.values(l.av).map(v=>({...v,l})))].filter(activo);
+    for(const v of n.avs){
+      const q=(v.motivo?': '+v.motivo:'')+(v.l?' · '+v.l.det:'')+(v.fecha?' · nueva fecha '+dm(v.fecha):'');
+      if(v.estado==='frenado')A(3,v.nom+(v.nom==='Despacho'?' frenado':' frenada')+q);
+      if(v.estado==='demorado')A(2,v.nom+(v.nom==='Despacho'?' demorado':' demorada')+q);
+    }
+    n.fre=n.avs.some(v=>v.estado==='frenado')?'Frenada':n.avs.some(v=>v.estado==='demorado')?'Demorada':'';
     n.alertas.sort((a,b)=>b.g-a.g);
-    if(!n.aut)n.alertas.sort((a,b)=>/^Sin aut/.test(b.t)-/^Sin aut/.test(a.t));
+    if(!n.aut)n.alertas.sort((a,b)=>/^NP sin aut/.test(b.t)-/^NP sin aut/.test(a.t));
     n.grav=n.alertas.length?Math.max(...n.alertas.map(a=>a.g)):0;
   }
   return out;
@@ -219,18 +309,19 @@ const MUESTRA=[];
 const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const f=x=>/^\d{4}-\d\d-\d\d/.test(x||'')?x.slice(8,10)+'/'+x.slice(5,7)+(x.slice(0,4)===hoy.slice(0,4)?'':'/'+x.slice(2,4)):'—',m=x=>Number(x||0).toLocaleString('es-AR');
 const local=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ETAPAS=[['autorizar','Sin autorizar'],['producir','Sin OP ni stock'],['comprar','Falta comprar'],['fabricacion','En producción'],['cobrar','Espera Cobranzas'],['despachar','Lista, sin fecha'],['programada','Con despacho'],['saldo','Saldo mínimo']];
-const COB={AUTORIZADO:['v','Autorizado'],REMITIDO:['a','Remitido, pendiente de cobro'],NO_ENTREGAR:['r','No entregar'],SIN_CONDICION:['a','Sin condición cargada'],SIN_REGISTRO:['a','Sin registro'],CTA_CTE:['g','Cuenta corriente'],SIN_DATO:['g','Sin datos ahora']};
+const ETAPAS=[['autorizar','NP sin autorizar'],['activar','Falta stock, sin activar'],['comprar','Falta stock, en compras'],['fabricacion','Falta stock, en producción'],['decorado','Falta stock, en personalización'],['cobrar','Espera Cobranzas'],['despachar','Lista para despachar'],['programada','Lista, con despacho'],['saldo','Saldo mínimo']];
+const TONO={autorizar:'r',activar:'r',comprar:'a',fabricacion:'a',decorado:'a',cobrar:'a',saldo:'a',despachar:'v',programada:'v'};
+const COB={AUTORIZADO:['v','Entrega habilitada'],REMITIDO:['a','Remitido, pendiente de cobro'],NO_ENTREGAR:['r','Entrega no habilitada'],SIN_CONDICION:['a','Sin condición cargada'],SIN_REGISTRO:['a','Sin registro'],CTA_CTE:['g','Cuenta corriente'],SIN_DATO:['g','Sin datos ahora']};
 const G={3:'r',2:'a',1:'g',0:'g'},EST={en_proceso:'en máquina',firme:'firme',tentativa:'tentativa'};
-let hoy=local(),NP=[],etapa='',base=[],sinCob=false;
+let hoy=local(),NP=[],etapa='',base=[],sinCob=false,sinProd=false;
 /* ROL: 'admin' carga con clave, 'ver' es solo lectura, 'prueba' guarda en este navegador. */
 const ROL='admin',URL_NP='https://script.google.com/macros/s/AKfycby4S-V_5_ZQ4mW5KWQCLMAXXU_-VA84LA6Wo4mSUTUKQQ_XxpcuOqY6FE17Wxuq5ZnwIA/exec';
-const PERS={Fernán:['todo'],Nicolás:['stock','nota'],Fabricio:['cobranza','nota'],Pablo:['nota'],Visualizador:[]};
+const PERS={Fernán:['todo'],Nicolás:['stock','decorado','nota'],Fabricio:['cobranza','nota'],Pablo:['nota'],Visualizador:[]};
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(k)||localStorage.getItem(k));(k==='np-ses'?sessionStorage:localStorage).setItem(k,JSON.stringify(v))}catch{return null}};
 let AJ=[],ses=null,yo='Visualizador',perm=[],ext={},error='';
 if(ROL==='prueba'){AJ=mem('np-prueba2')||[];yo=mem('np-yo');if(!PERS[yo])yo='Fernán';perm=PERS[yo]}
 const puede=q=>perm.includes('todo')||perm.includes(q);
-const calcular=()=>{NP=evaluar(repartir(structuredClone(base),AJ,hoy,ext),hoy,sinCob)};
+const calcular=()=>{NP=evaluar(repartir(structuredClone(base),AJ,hoy,ext),hoy,sinCob,sinProd)};
 const pedir=async d=>{let r;try{r=await(await fetch(URL_NP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,usuario:ses.usuario,clave:ses.clave})})).json()}catch{throw Error('No hubo respuesta de la base. Revisá si se guardó antes de repetir.')}
   if(!r.ok){if(r.entrar)salir();throw Error(r.error)}yo=r.nombre;perm=r.permisos;AJ=r.registros;return r};
 const salir=()=>{ses=null;perm=[];yo='Visualizador';try{sessionStorage.removeItem('np-ses')}catch{}};
@@ -260,13 +351,15 @@ async function cargar(){
     base=MUESTRA.map(x=>({k:x[0],suc:x[0].split('-')[0],num:x[0].split('-')[1],cod:x[1],cli:x[2],vend:x[3],emi:x[4],aut:!!x[5],fAut:x[6],pago:x[7],cobr:x[8],nota:'',alertas:[],
       lineas:x[9].map(l=>({ren:l[0],cod:l[1],det:l[2],ped:l[3],ent:l[4],fact:l[5],pen:l[6],fped:l[7],obs:l[8],stock:l[9],asig:l[10],canal:l[11],ops:l[12].map(o=>({id:o[0],estado:o[1],planta:o[2],fin:o[3]}))})),
       desp:x[10].map(d=>({fecha:d[0],sem:d[1],m:d[2]})),nov:x[11].map(v=>({Fecha:v[0],Tipo:v[1],'Ren.':v[2],Antes:v[3],Ahora:v[4]}))}));
+    for(const n of base)for(const l of n.lineas){l.base='';l.semi=[]}
     for(const n of base)for(const l of n.lineas)if(l.asig<l.pen&&n.aut)ext[l.cod]=l.stock-l.asig;
-    const ej=(k,cli,pen,fped)=>({k,suc:'2',num:k.slice(2),cod:'000',cli,vend:'Ejemplo',emi:'2026-12-20',aut:true,fAut:'2026-12-21',pago:'Cta Cte 30 días FF',cobr:'',nota:'',alertas:[],desp:[],nov:[],lineas:[{ren:'001',cod:'EJEMPLO-1000',det:'Artículo de ejemplo',ped:pen,ent:0,fact:0,pen,fped,obs:'',stock:1000,asig:0,canal:'FADEP',ops:[]}]});
+    const ej=(k,cli,pen,fped)=>({k,suc:'2',num:k.slice(2),cod:'000',cli,vend:'Ejemplo',emi:'2026-12-20',aut:true,fAut:'2026-12-21',pago:'Cta Cte 30 días FF',cobr:'',nota:'',alertas:[],desp:[],nov:[],lineas:[{ren:'001',cod:'EJEMPLO-1000',det:'Artículo de ejemplo',ped:pen,ent:0,fact:0,pen,fped,obs:'',stock:1000,asig:0,canal:'FADEP',ops:[],semi:[]}]});
     base.push(ej('2-2026000001','Cliente de ejemplo A',800,'2027-01-10'),ej('2-2026000002','Cliente de ejemplo B',600,'2027-01-15'));
-    $('aviso').textContent='Maqueta: 15 NP reales al 23/12 y 2 de ejemplo para probar el reparto de stock. Los datos no se actualizan.';
+    const c=ej('2-2026000003','Cliente de ejemplo C (personalizados)',5000,'2027-01-20');c.lineas=[['001','Botella etiquetada, sin nada activado',0,[]],['002','Botella serigrafiada, semielaborado en producción',0,[{id:'OP de ejemplo',estado:'en_proceso',planta:'M5',fin:'2027-01-08'}]],['003','Botella etiquetada, semielaborado en stock',5000,[]]].map(x=>({ren:x[0],cod:'EJEMPLO-DECO-'+x[0],det:x[1],ped:5000,ent:0,fact:0,pen:5000,fped:'2027-01-20',obs:'',stock:0,asig:0,oc:0,canal:'FADEP',ops:[],base:'EJEMPLO-SEMI-'+x[0],stBase:x[2],semi:x[3]}));base.push(c);
+    $('aviso').textContent='Maqueta: 15 NP reales al 23/12 y 3 de ejemplo para probar el stock y los personalizados. Los datos no se actualizan.';
     $('fre').innerHTML='<span class="t a">Global 23/12</span><span class="t a">Producción 13/12</span>';
   }else{
-    sinCob=!cob;base=cruzar({np:np.datos,cab:cab.datos,st:st.datos,nov:nov?.datos||[],cob:cob?.pedidos||[],ops:prod?.ops||[],art:prod?.articulos||[],desp:log?despachos(log):[]});
+    sinCob=!cob;sinProd=!prod;base=cruzar({np:np.datos,cab:cab.datos,st:st.datos,nov:nov?.datos||[],cob:cob?.pedidos||[],ops:prod?.ops||[],art:prod?.articulos||[],desp:log?despachos(log):[]});
     const no=[[nov,'Novedades'],[cob,'Cobranzas'],[prod,'Producción'],[log,'Logística']].filter(x=>!x[0]).map(x=>x[1]);
     $('aviso').hidden=!no.length;$('aviso').textContent='No respondió: '+no.join(', ')+'. Esa parte del estado puede estar incompleta. Recargá la página en unos minutos.';
     const up=(prod?.ops||[]).map(o=>(o.actualizado||'').slice(0,10)).sort().pop(),t=(n,d)=>d?'<span class="t '+(dias(d,hoy)>1?'a':'v')+'">'+n+' '+f(d)+'</span>':'';
@@ -293,20 +386,43 @@ function barra(){
 function lista(){
   const q=$('q').value.trim().toLowerCase(),v=$('ven').value,a=$('ale').value,o=$('ord').value;
   const cod=/^\d{1,4}$/.test(q)&&NP.some(n=>n.cod===q);
-  const vis=NP.filter(n=>(!q||(cod?n.cod===q:(n.k+' '+n.cod+' '+n.cli+' '+n.lineas.map(l=>l.cod+' '+l.det).join(' ')).toLowerCase().includes(q)))&&(!v||n.vend===v)&&(!a||(a==='f'?n.alertas.some(x=>/^Entregado sin/.test(x.t)):n.grav>=+a)));
+  const vis=NP.filter(n=>(!q||(cod?n.cod===q:(n.k+' '+n.cod+' '+n.cli+' '+n.lineas.map(l=>l.cod+' '+l.det).join(' ')).toLowerCase().includes(q)))&&(!v||n.vend===v)&&(!a||(a==='d'?!!n.fre:a==='f'?n.alertas.some(x=>/^Entregado sin/.test(x.t)):n.grav>=+a)));
   $('eta').innerHTML=[['','Todas']].concat(ETAPAS).map(([k,t])=>{const c=k?vis.filter(n=>n.etapa===k).length:vis.length;return '<button type="button" data-e="'+k+'" aria-pressed="'+(etapa===k)+'" class="'+(k==='autorizar'&&c?'alto':'')+'"><b>'+c+'</b><span class="s">'+t+'</span></button>'}).join('');
   const L=vis.filter(n=>!etapa||n.etapa===etapa),fp=n=>n.fped||'9999';
   L.sort({u:(x,y)=>x.aut-y.aut||y.grav-x.grav||(fp(x)<fp(y)?-1:1),f:(x,y)=>fp(x)<fp(y)?-1:1,c:(x,y)=>x.cli.localeCompare(y.cli,'es'),n:(x,y)=>x.emi>y.emi?-1:1}[o]);
   $('cta').textContent=L.length?L.length+(L.length===1?' nota de pedido':' notas de pedido'):'Ninguna NP coincide con estos filtros. Probá con otra búsqueda o elegí "Todas".';
-  $('li').innerHTML=L.map(n=>{const x=n.alertas.filter(a=>!/^Sin autorizar/.test(a.t));return '<li><button type="button" data-k="'+e(n.k)+'"><span class="cl"><b>'+e(n.cod)+' · '+e(n.cli)+'</b><br><span class="s mut">NP '+e(n.k)+' · '+e(n.vend)+'</span></span><span><span class="t '+(n.aut?'v">Autorizada':'r">Sin autorizar')+'</span></span><span class="fr">'+e(n.freno)+'<br><span class="s mut">'+e(n.resp)+'</span></span><span class="s">'+(n.lineas.length?'Para el '+f(n.fped)+'<span class="bar"><i style="width:'+n.pct+'%"></i></span><span class="mut">'+n.pct+' % entregado</span>':'<span class="mut">Emitida '+f(n.emi)+'</span>')+'</span><span class="al">'+(x.length?'<span class="t '+G[x[0].g]+'">'+x.length+(x.length===1?' alerta':' alertas')+'</span>':'')+(AJ.some(a=>a.np===n.k&&a.tipo==='nota'&&!a.bajaPor&&(perm.length||a.publico))?' <span class="t g">Notas</span>':'')+(n.cobMan||n.lineas.some(l=>l.man)?' <span class="t g">Manual</span>':'')+'</span></button></li>'}).join('');
+  $('li').innerHTML=L.map(n=>{const x=n.alertas.filter(a=>!/^NP sin autorizar/.test(a.t));return '<li><button type="button" data-k="'+e(n.k)+'"><span class="cl"><b>'+e(n.cod)+' · '+e(n.cli)+'</b><br><span class="s mut">NP '+e(n.k)+' · '+e(n.vend)+'</span></span><span><span class="t '+(n.aut?'g">NP autorizada':'r">NP sin autorizar')+'</span></span><span class="fr">'+(n.aut?'<span class="t '+TONO[n.etapa]+'">'+e(n.freno)+'</span><br>':'')+'<span class="s">'+e(n.det)+'</span></span><span class="s">'+(n.lineas.length?'Para el '+f(n.fped)+'<span class="bar"><i style="width:'+n.pct+'%"></i></span><span class="mut">'+n.pct+' % entregado</span>':'<span class="mut">Emitida '+f(n.emi)+'</span>')+'</span><span class="al">'+(x.length?'<span class="t '+G[x[0].g]+'">'+x.length+(x.length===1?' alerta':' alertas')+'</span>':'')+(n.fre?' <span class="t '+(n.fre==='Frenada'?'r':'a')+'">'+n.fre+'</span>':'')+(AJ.some(a=>a.np===n.k&&a.tipo==='nota'&&!a.bajaPor&&(perm.length||a.publico))?' <span class="t g">Notas</span>':'')+(n.cobMan||n.lineas.some(l=>l.man)?' <span class="t g">Manual</span>':'')+'</span></button></li>'}).join('');
 }
 const marca=(a,x)=>'<p class="man s"><b>'+x+'</b> '+e(a.por)+', '+cuando(a.ts)+(a.hasta?' · vence '+f(a.hasta):'')+(a.texto?' · '+e(a.texto):'')+(puede(a.tipo)?' <button class="lk" type="button" data-baja="'+e(a.id)+'">Quitar</button>':'')+'</p>';
+const EAV={curso:['g','En marcha'],demorado:['a','Con demora'],frenado:['r','Frenado'],resuelto:['v','Resuelto']};
+const MOT={produccion:['Falta materia prima','Falta master','Molde roto o en reparación','Máquina parada','Cambio de prioridad','Falta de personal','Problema de calidad','Otro'],
+  compras:['OC sin emitir','Demora del proveedor','Proveedor sin stock','Entrega incompleta','En cotización','Tema administrativo','Problema de calidad','Otro'],
+  personalizacion:['Faltan etiquetas o película','Arte sin aprobar por el cliente','Demora del proveedor','OCT sin emitir','Problema de calidad','Otro'],
+  despacho:['Sin transporte','El cliente reprogramó','El cliente no recibió','Falta documentación','Error de preparación','Rechazo o devolución','Clima o corte de ruta','Otro']};
+const NAR={produccion:'Producción',compras:'Compras',personalizacion:'Personalización',despacho:'Despacho'};
+const verAv=v=>v?'<p class="man s"><span class="t '+EAV[v.estado][0]+'">'+NAR[v.area]+': '+EAV[v.estado][1]+'</span> '+e(v.motivo||'')+(v.fecha?' · fecha estimada '+f(v.fecha):'')+(v.a.texto?' · '+e(v.a.texto):'')+' · '+e(v.a.por)+', '+cuando(v.a.ts)+(puede('stock')?' <button class="lk" type="button" data-baja="'+e(v.a.id)+'">Quitar</button>':'')+'</p>':'';
+function formAv(ren,areas){
+  if(!puede('stock'))return '';
+  const i='av-'+(ren||'np');
+  return '<details><summary>'+(ren?'Informar novedad o fecha':'Informar novedad de despacho')+'</summary><form data-av="'+e(ren)+'">'+(areas.length>1?'<label>Sector<select id="'+i+'-a" name="area">'+areas.map(a=>'<option value="'+a+'">'+NAR[a]+'</option>').join('')+'</select></label>':'<input type="hidden" name="area" value="'+areas[0]+'">')+
+   '<label>Situación<select id="'+i+'-e" name="estado">'+Object.entries(EAV).map(([k,x])=>'<option value="'+k+'">'+x[1]+'</option>').join('')+'</select></label><label>Motivo<select id="'+i+'-m" name="motivo"><option value="">Sin motivo</option>'+MOT[areas[0]].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Fecha estimada<input id="'+i+'-f" name="fecha" type="date"></label><label>Comentario (solo jefes)<input id="'+i+'-t" name="texto" maxlength="200"></label><button class="b">Guardar novedad</button><span class="r t" role="alert" hidden></span></form></details>';
+}
+const INS=[['','Sin informar'],['falta','Faltan, hay que pedirlos'],['pedidos','Pedidos'],['ok','Disponibles'],['cliente','Los trae el cliente']];
+const DECO=['FADEP','Pascual Caruso','Reinaldo Mel','Eduardo Bavasso (serigrafía)','Maxi Duarte','VIP Graf','Carmelo Allegretti','Pedro Urquijo','Esteban Ledezma'];
+function bloqueDec(l){
+  const D=l.d,i=e(l.ren),op=(L,v)=>L.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return '<option value="'+e(a)+'"'+(a===v?' selected':'')+'>'+e(b)+'</option>'}).join('');
+  const lug=DECO.includes(D.lugar)||!D.lugar?DECO:[D.lugar,...DECO];
+  return '<div class="dec"><ol>'+l.dec.P.map(p=>'<li><span class="s mut">'+p.n+'</span><span class="t '+p.c+'">'+e(p.x)+'</span><span class="s">'+e(p.s)+'</span></li>').join('')+'</ol>'+(l.asig?'<p class="s"><b>'+m(l.asig)+' u terminadas</b>, disponibles para un despacho parcial.</p>':'')+
+   '<p class="s mut">Artículo personalizado, de diseño único. Semielaborado: '+e(l.base)+(l.segui?' · Actualizado por '+e(l.segui.por)+', '+cuando(l.segui.ts)+(l.segui.texto?' · '+e(l.segui.texto):''):'')+'</p>'+
+   (puede('decorado')||puede('stock')?'<details><summary>Actualizar la personalización</summary><form data-dec="'+i+'"><label>Tipo<select id="dt-'+i+'" name="tipo">'+op([['','Sin definir'],'Etiquetado','Serigrafía / impresión','Enfundado'],D.tipo)+'</select></label><label>Dónde se personaliza<select id="dl-'+i+'" name="lugar">'+op([['','Sin definir'],...lug],D.lugar)+'</select></label><label>Insumos (etiquetas, película)<select id="di-'+i+'" name="ins">'+op(INS,D.ins)+'</select></label><label>Llegada de insumos<input id="df-'+i+'" name="insF" type="date" value="'+e(D.insF)+'"></label><label>N° de OCT<input id="do-'+i+'" name="oct" maxlength="20" value="'+e(D.oct)+'"></label><label>Unidades enviadas a personalizar que no volvieron<input id="de-'+i+'" name="env" type="number" min="0" max="'+l.falta+'" value="'+(l.envi||'')+'"></label><label>Días de personalización<input id="dd-'+i+'" name="dias" type="number" min="0" max="120" value="'+(D.dias||'')+'"></label><label>Fecha de fin comprometida<input id="dc-'+i+'" name="fin" type="date" value="'+e(D.fin)+'"></label><label>Comentario<input id="dx-'+i+'" name="texto" maxlength="120"></label><button class="b">Guardar personalización</button></form></details>':'')+'</div>';
+}
 function linea(l){
-  const S={entregado:['v','Entregado'],stock:['v',l.man?'Stock asignado':'Stock cubre'],produccion:['a','En plan de producción'],comprar:['r','Falta comprar'],sinop:['r',l.asig?'Stock parcial, sin OP':l.stock?'Stock comprometido, sin OP':'Sin stock ni OP']}[l.sit];
-  const d=l.sit==='produccion'?l.op.id+' · '+(EST[l.op.estado]||l.op.estado)+' · '+(l.op.planta||'sin máquina asignada')+' · '+(l.op.fin?'fin estimado '+f(l.op.fin):'sin fecha de fin'):l.sit==='comprar'?'El estado de la compra se va a ver con el Tablero de Compras':'';
+  const S={entregado:['v','Entregado'],stock:['v',l.man?'Stock asignado':'Stock cubre'],produccion:['a',l.op&&l.op.estado==='en_proceso'?'En producción':l.op&&l.op.estado==='informado'?'En marcha':'En cola de producción'],comprar:['a','En compras'],sinop:['r',sinProd?'Sin datos de Producción':'Sin OP: activar producción'],sincompra:['r','Sin compra: activar compra'],decorado:l.dec?[l.dec.F[0].c==='activar'?'r':'a','Personalizado '+l.dec.F[0].t]:['g','Personalizado']}[l.sit];
+  const tags=(l.falta>0?'<span class="t r">Falta stock: '+m(l.falta)+' u</span> ':'')+'<span class="t '+S[0]+'">'+S[1]+'</span>';
+  const d=l.sit==='produccion'&&l.op.estado==='informado'?l.op.id+', sin OP en la tabla · '+(l.op.fin?'fin estimado '+f(l.op.fin):'sin fecha de fin'):l.sit==='produccion'?l.op.id+' · '+(EST[l.op.estado]||l.op.estado)+' · '+(l.op.planta||'sin máquina asignada')+' · '+(l.op.fin?'fin estimado '+f(l.op.fin):'sin fecha de fin'):l.sit==='comprar'?(l.finC?'Llegada estimada '+f(l.finC)+'. ':'')+(l.oc>0?'Global registra '+m(l.oc)+' u en órdenes de compra. Puede incluir OC viejas sin cerrar: confirmar con Compras.':'Sin OC registrada en Global.'):'';
   const quien=l.otras.filter(x=>x.asig),esperan=l.otras.filter(x=>x.falta>0);
   const rep=l.stock&&(l.comp||(l.asig&&esperan.length))?'<div class="rep s"><div class="rb"><i style="width:'+l.asig/l.stock*100+'%"></i><u style="width:'+l.comp/l.stock*100+'%"></u></div><p><b>'+m(l.asig)+'</b> para esta NP · <b>'+m(l.comp)+'</b> comprometidas con otras · <b>'+m(l.libre)+'</b> libres'+(l.falta>0?' · <b class="fa">faltan '+m(l.falta)+'</b>':'')+'</p>'+(quien.length?'<p>Las tienen: '+quien.map(x=>'<a href="#np-'+e(x.k)+'">NP '+e(x.k)+'</a> '+e(x.cli)+' ('+m(x.asig)+(x.man?', a mano':'')+')').join('; ')+'</p>':l.fuera?'<p>Las tienen NP que no están en esta muestra.</p>':'')+(esperan.length?'<p>También lo esperan: '+esperan.map(x=>'<a href="#np-'+e(x.k)+'">NP '+e(x.k)+'</a> '+e(x.cli)+' (le faltan '+m(x.falta)+')').join('; ')+'</p>':'')+'</div>':'';
-  return '<div class="ren"><div><span><b>'+e(l.det)+'</b><br><span class="s mut">'+e(l.cod)+' · pedida para '+f(l.fped)+'</span></span><span><span class="t '+S[0]+'">'+S[1]+'</span></span></div><div class="num s">'+[['Pedido',l.ped],['Entregado',l.ent],['Pendiente',l.pen],['Stock',l.stock],['Facturado',l.fact]].map(x=>'<span class="mut">'+x[0]+'<b style="color:var(--ink)">'+m(x[1])+'</b></span>').join('')+'</div>'+[d,l.obs&&'Observación: '+l.obs].filter(Boolean).map(t=>'<p class="s mut" style="margin-top:6px">'+e(t)+'</p>').join('')+rep+(l.man?marca(l.man,'Asignación manual: '+m(l.asig)+' u.'+(l.asig<Math.min(nro(l.man.valor),l.pen)?' Se pidieron '+m(l.man.valor)+', no hay más disponible.':'')):puede('stock')&&l.n.aut&&l.pen>0&&l.stock>0?'<details><summary>'+(l.falta>0?'Asignar stock a esta NP':'Reservar a mano para esta NP')+'</summary><form data-stock="'+e(l.ren)+'"><label>Unidades (máximo '+m(Math.min(l.pen,l.stock))+')<input id="cant-'+e(l.ren)+'" name="valor" type="number" min="1" max="'+Math.min(l.pen,l.stock)+'" value="'+Math.min(l.pen,l.stock)+'" required></label><label>Motivo<input id="mot-'+e(l.ren)+'" name="texto" maxlength="120" required></label><button class="b">Asignar</button></form></details>':'')+'</div>';
+  return '<div class="ren"><div><span><b>'+e(l.det)+'</b><br><span class="s mut">'+e(l.cod)+' · pedida para '+f(l.fped)+'</span></span><span class="tg">'+tags+'</span></div><div class="num s">'+[['Pedido',l.ped],['Entregado',l.ent],['Pendiente',l.pen],['Stock',l.stock],['Facturado',l.fact]].map(x=>'<span class="mut">'+x[0]+'<b style="color:var(--ink)">'+m(x[1])+'</b></span>').join('')+'</div>'+[d,l.obs&&'Observación: '+l.obs].filter(Boolean).map(t=>'<p class="s mut" style="margin-top:6px">'+e(t)+'</p>').join('')+rep+(l.dec?bloqueDec(l):'')+Object.values(l.av).map(verAv).join('')+(l.pen>0&&l.n.aut?formAv(l.ren,(l.d?['produccion','compras','personalizacion']:l.canal==='compra'?['compras','produccion']:['produccion','compras'])):'')+(l.man?marca(l.man,'Asignación manual: '+m(l.asig)+' u.'+(l.asig<Math.min(nro(l.man.valor),l.pen)?' Se pidieron '+m(l.man.valor)+', no hay más disponible.':'')):puede('stock')&&l.n.aut&&l.pen>0&&l.stock>0?'<details><summary>'+(l.falta>0?'Asignar stock a esta NP':'Reservar a mano para esta NP')+'</summary><form data-stock="'+e(l.ren)+'"><label>Unidades (máximo '+m(Math.min(l.pen,l.stock))+')<input id="cant-'+e(l.ren)+'" name="valor" type="number" min="1" max="'+Math.min(l.pen,l.stock)+'" value="'+Math.min(l.pen,l.stock)+'" required></label><label>Motivo<input id="mot-'+e(l.ren)+'" name="texto" maxlength="120" required></label><button class="b">Asignar</button></form></details>':'')+'</div>';
 }
 function hechos(n){
   const H=[],nom=r=>{const l=n.lineas.find(l=>l.ren===r);return l?l.det:'Renglón '+r};
@@ -314,26 +430,36 @@ function hechos(n){
   for(const v of n.nov){if(/autorizad|sin autorizar/i.test(v.Tipo)||/^Nueva en/.test(v.Tipo))continue;
     H.push([v.Fecha,/^Salió/.test(v.Tipo)?nom(v['Ren.'])+': cumplido o cancelado ('+m(v.Antes)+' u)':/parcial/.test(v.Tipo)?nom(v['Ren.'])+': entrega parcial, quedan '+m(v.Ahora):nom(v['Ren.'])+': '+v.Tipo])}
   for(const d of n.desp)if(d.fecha)H.push([d.fecha,(d.fecha<hoy?'Despacho planificado':'Despacho previsto')+(d.sem?' · '+d.sem:'')+(d.m?' · '+d.m:'')]);
-  for(const l of n.lineas)if(l.op&&l.op.fin&&l.sit==='produccion')H.push([l.op.fin,'Fin estimado de '+l.op.id+': '+l.det]);
-  for(const a of AJ.filter(a=>a.np===n.k&&a.tipo!=='nota')){const q=a.tipo==='stock'?'asignó '+m(a.valor)+' u de stock':'puso Cobranzas en "'+COB[a.valor][1]+'"';H.push([a.ts.slice(0,10),a.por+' '+q+(a.texto?' · '+a.texto:'')]);if(a.bajaPor)H.push([a.bajaTs.slice(0,10),a.bajaPor+' quitó el ajuste manual de '+(a.tipo==='stock'?'stock':'Cobranzas')])}
+  for(const l of n.lineas)if(l.op&&l.op.fin&&l.sit==='produccion')H.push([l.op.fin,'Fin estimado'+(l.op.estado==='informado'?'':' de '+l.op.id)+': '+l.det]);
+  for(const l of n.lineas)if(l.dec&&l.finDec)H.push([l.finDec,'Personalización lista, estimado: '+l.det]);
+  for(const a of AJ.filter(a=>a.np===n.k&&a.tipo==='decorado'))H.push([a.ts.slice(0,10),a.por+' actualizó la personalización de '+nom(a.ren)+(a.texto?' · '+a.texto:'')]);
+  for(const a of AJ.filter(a=>a.np===n.k&&a.tipo==='aviso')){let v={};try{v=JSON.parse(a.valor)}catch{}if(!NAR[v.area]||!EAV[v.estado])continue;
+    H.push([a.ts.slice(0,10),NAR[v.area]+': '+EAV[v.estado][1].toLowerCase()+(v.motivo?' · '+v.motivo:'')+(a.ren?' · '+nom(a.ren):'')+(v.fecha?' · fecha estimada '+f(v.fecha):'')+(a.texto?' · '+a.texto:'')+' ('+a.por+')'])}
+  for(const a of AJ.filter(a=>a.np===n.k&&/stock|cobranza/.test(a.tipo))){const q=a.tipo==='stock'?'asignó '+m(a.valor)+' u de stock':'puso Cobranzas en "'+COB[a.valor][1]+'"';H.push([a.ts.slice(0,10),a.por+' '+q+(a.texto?' · '+a.texto:'')]);if(a.bajaPor)H.push([a.bajaTs.slice(0,10),a.bajaPor+' quitó el ajuste manual de '+(a.tipo==='stock'?'stock':'Cobranzas')])}
   return H.sort((a,b)=>a[0]<b[0]?1:-1);
 }
-function resumen(n){return ['NP '+n.k+' · '+n.cod+' - '+n.cli,'Autorización: '+(n.aut?'autorizada':'pendiente'),'Situación: '+n.freno,n.lineas.length?'Entregado: '+m(n.ent)+' de '+m(n.ped)+' u':'',...n.lineas.filter(l=>l.pen>0).map(l=>'- '+l.det+': faltan '+m(l.pen)),n.fin?'Fin estimado de producción: '+f(n.fin)+' (sujeto a cambios)':'',n.prox?'Despacho: '+(n.prox.fecha?f(n.prox.fecha):'sin día asignado')+(n.prox.sem?' ('+n.prox.sem+')':''):''].filter(Boolean).join('\n')}
+function resumen(n){return ['NP '+n.k+' · '+n.cod+' - '+n.cli,n.aut?'NP autorizada en Global':'NP sin autorizar en Global','Situación: '+n.freno+'. '+n.det,n.lineas.length?'Entregado: '+m(n.ent)+' de '+m(n.ped)+' u':'',...n.lineas.filter(l=>l.pen>0).map(l=>'- '+l.det+': faltan '+m(l.pen)),...n.avs.map(v=>v.nom+' '+EAV[v.estado][1].toLowerCase()+(v.motivo?': '+v.motivo:'')+(v.l?' ('+v.l.det+')':'')+(v.fecha?', fecha estimada '+f(v.fecha):'')),n.finOk?'Fecha estimada de terminación: '+f(n.fin)+' (sujeta a cambios)':'',n.prox?'Despacho: '+(n.prox.fecha?f(n.prox.fecha):'sin día asignado')+(n.prox.sem?' ('+n.prox.sem+')':''):''].filter(Boolean).join('\n')}
 function ficha(n){
-  const c=COB[n.cob],mer=!n.lineas.length?['g','Sin renglones']:n.lineas.every(l=>l.falta<=0)?['v','Completa']:n.lineas.some(l=>l.sit==='sinop'||l.sit==='comprar')?['r','Falta mercadería']:['a','En producción'];
+  const c=COB[n.cob],mer=!n.lineas.length?['g','Sin renglones']:n.lineas.every(l=>l.falta<=0)?['v','Stock completo']:['r','Falta stock'];
   const cum=n.nov.filter(v=>/^Salió/.test(v.Tipo)).length,sf=n.lineas.reduce((s,l)=>s+Math.max(0,l.ent-l.fact),0);
-  const pasos=[['Autorización',n.aut?'v':'r',n.aut?'Autorizada':'Sin autorizar',n.aut?f(n.fAut):'Emitida '+f(n.emi)],['Mercadería',...mer,(n.lineas.some(l=>l.man)?'Con asignación manual · ':'')+(n.lineas.length?n.lineas.filter(l=>l.falta<=0).length+' de '+n.lineas.length+' renglones cubiertos':'')],['Cobranzas',c[0],c[1]+(n.cobMan?' (provisorio)':''),n.cob==='CTA_CTE'?'Normalmente no requiere OK':n.pago],
+  const pasos=[['NP en Global',n.aut?'v':'r',n.aut?'NP autorizada':'NP sin autorizar',n.aut?f(n.fAut):'Emitida '+f(n.emi)],['Stock',...mer,(n.lineas.some(l=>l.man)?'Con asignación manual · ':'')+(n.lineas.length?n.lineas.filter(l=>l.falta<=0).length+' de '+n.lineas.length+' renglones cubiertos':'')],['Cobranzas',c[0],c[1]+(n.cobMan?' (provisorio)':''),n.cob==='CTA_CTE'?'Normalmente no requiere OK':n.pago],
     ['Despacho',n.prox?({Firme:'v','Stand by':'r'}[n.prox.sem]||'a'):'g',n.prox?(n.prox.fecha?f(n.prox.fecha):'Sin día')+(n.prox.sem?' · '+n.prox.sem:''):'Sin programar',n.prox?n.prox.m||'':''],['Entrega',n.pct>=100?'v':n.ent?'a':'g',n.lineas.length?n.pct+' %':'—',n.lineas.length?m(n.ent)+' de '+m(n.ped)+' u':''],['Facturación',sf?'a':'g',m(n.fact)+' u',sf?m(sf)+' u entregadas sin facturar':'']];
   $('ficha').innerHTML='<div class="arr"><button class="b" id="vol" type="button">Volver a la lista</button></div><header><div><h1>'+e(n.cod)+' · '+e(n.cli)+'</h1><p class="mut">NP '+e(n.k)+' · '+e(n.vend)+' · emitida '+f(n.emi)+(n.pago?' · '+e(n.pago):'')+'</p></div><button class="b" id="cop" type="button">Copiar resumen</button></header>'+
-   '<p id="err" class="avi r" role="alert" hidden></p><div class="fre2 '+(n.aut?(/despachar|programada/.test(n.etapa)?'v':'a'):'r')+'"><strong>'+e(n.freno)+'</strong>Lo destraba: '+e(n.resp)+'</div><ol class="pas">'+pasos.map(p=>'<li><b>'+p[0]+'</b><br><span class="t '+p[1]+'" style="white-space:normal">'+e(p[2])+'</span><br><span class="s mut">'+e(p[3])+'</span></li>').join('')+'</ol>'+
+   '<p id="err" class="avi r" role="alert" hidden></p><div class="fre2 '+TONO[n.etapa]+'"><strong>'+e(n.freno)+'</strong>'+e(n.det)+'<br>'+(n.lista?'Sigue: ':'Lo destraba: ')+e(n.resp)+'</div><ol class="pas">'+pasos.map(p=>'<li><b>'+p[0]+'</b><br><span class="t '+p[1]+'" style="white-space:normal">'+e(p[2])+'</span><br><span class="s mut">'+e(p[3])+'</span></li>').join('')+'</ol>'+
    (n.alertas.length?'<h2>Alertas</h2><ul class="ale">'+n.alertas.map(a=>'<li class="'+G[a.g]+'">'+e(a.t)+'</li>').join('')+'</ul>':'')+
-   (n.cobMan?marca(n.cobMan,'Cobranzas, estado provisorio: '+COB[n.cobMan.valor][1]+'. Calculado: '+COB[n.cobCalc][1]+'.'):puede('cobranza')?'<details><summary>Poner un estado provisorio de Cobranzas</summary><form data-tipo="cobranza"><label>Estado<select id="cobv" name="valor"><option value="AUTORIZADO">Autorizado</option><option value="NO_ENTREGAR">No entregar</option></select></label><label>Vence<input id="cobh" name="hasta" type="date" min="'+hoy+'" value="'+masDias(hoy,3)+'" required></label><label>Motivo<input id="cobt" name="texto" maxlength="120" required></label><button class="b">Guardar</button></form></details>':'')+
+   (n.cobMan?marca(n.cobMan,'Cobranzas, estado provisorio: '+COB[n.cobMan.valor][1]+'. Calculado: '+COB[n.cobCalc][1]+'.'):puede('cobranza')?'<details><summary>Poner un estado provisorio de Cobranzas</summary><form data-tipo="cobranza"><label>Estado<select id="cobv" name="valor"><option value="AUTORIZADO">Entrega habilitada</option><option value="NO_ENTREGAR">Entrega no habilitada</option></select></label><label>Vence<input id="cobh" name="hasta" type="date" min="'+hoy+'" value="'+masDias(hoy,3)+'" required></label><label>Motivo<input id="cobt" name="texto" maxlength="120" required></label><button class="b">Guardar</button></form></details>':'')+
+   verAv(n.av.despacho)+(n.aut?formAv('',['despacho']):'')+
    '<section class="not"><h2>Notas</h2>'+(AJ.filter(a=>a.np===n.k&&a.tipo==='nota'&&!a.bajaPor&&(perm.length||a.publico)).reverse().map(a=>'<div class="nt"><p>'+e(a.texto)+'</p><p class="s mut">'+e(a.por)+', '+cuando(a.ts)+(a.publico?' · visible para todos':' · solo jefes')+(a.por===yo||perm.includes('todo')?' <button class="lk" type="button" data-baja="'+e(a.id)+'">Quitar</button>':'')+'</p></div>').join('')||'<p class="mut">Todavía no hay notas en esta NP.</p>')+(!puede('nota')?'':'<form data-tipo="nota"><label>Nueva nota<textarea id="nota" name="texto" rows="2" maxlength="500" required placeholder="Ej.: el cliente retira con camión propio, avisar un día antes"></textarea></label><label class="ck"><input id="npub" type="checkbox" name="publico" value="si"> Mostrar también en el visualizador</label><button class="b">Guardar nota</button></form>')+'</section>'+
    '<div class="cols"><section><h2>Renglones pendientes</h2>'+(n.lineas.map(linea).join('')||'<p class="mut">El reporte de detalle todavía trae solo NP autorizadas. Los renglones van a aparecer cuando se saque ese filtro.</p>')+(cum?'<p class="s mut">Además, '+cum+(cum===1?' renglón salió':' renglones salieron')+' de pendientes (ver línea de tiempo). Los porcentajes no los incluyen.</p>':'')+'</section><section><h2>Línea de tiempo</h2><ul class="tl">'+hechos(n).map(h=>'<li class="'+(h[0]>hoy?'fut':'')+'"><b>'+f(h[0])+'</b><br>'+e(h[1])+'</li>').join('')+'</ul></section></div>';
   for(const q of $('ficha').querySelectorAll('form'))q.onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(q));
+    if('av' in q.dataset){const {texto,...v}=d,er=q.querySelector('[role=alert]');
+      if(/demorado|frenado/.test(v.estado)&&!v.motivo){er.textContent='Elegí un motivo';er.hidden=false;return}
+      return cambiar({accion:'guardar',registro:{tipo:'aviso',np:n.k,ren:q.dataset.av,valor:JSON.stringify(v),texto}})}
+    if(q.dataset.dec){const l=n.lineas.find(l=>l.ren===q.dataset.dec),{texto,...v}=d;return cambiar({accion:'guardar',registro:{tipo:'decorado',np:n.k,ren:l.ren,ref:l.asig+l.ent,valor:JSON.stringify(v),texto}})}
     if(!String(d.texto).trim())return;
     const l=n.lineas.find(l=>l.ren===q.dataset.stock);
     cambiar({accion:'guardar',registro:l?{tipo:'stock',np:n.k,ren:l.ren,ref:l.ent,...d}:{tipo:q.dataset.tipo,np:n.k,...d}})};
+  for(const q of $('ficha').querySelectorAll('form[data-av] select[name=area]'))q.onchange=()=>{q.form.motivo.innerHTML='<option value="">Sin motivo</option>'+MOT[q.value].map(x=>'<option>'+x+'</option>').join('')};
   for(const q of $('ficha').querySelectorAll('[data-baja]'))q.onclick=()=>cambiar({accion:'quitar',id:q.dataset.baja});
   $('vol').onclick=()=>{location.hash='';ver()};
   $('cop').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(resumen(n));b.textContent='Resumen copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar resumen',2500)};
@@ -349,7 +475,7 @@ for(const i of['q','ven','ale','ord'])$(i).addEventListener('input',lista);
 addEventListener('hashchange',()=>ver());
 cargar();
 /* Se actualiza solo, salvo que alguien esté escribiendo. */
-const ocupado=()=>document.hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||[...document.querySelectorAll('#ficha textarea,#ficha input[name=texto]')].some(x=>x.value);
+const ocupado=()=>document.hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||[...document.querySelectorAll('#ficha textarea,#ficha input[name=texto]')].some(x=>x.value)||!!document.querySelector('#ficha details[open]');
 if(URL_NP){setInterval(()=>{if(!ocupado())leerAJ().then(()=>{if(!ocupado()){calcular();ver(true)}}).catch(()=>{})},60000);setInterval(()=>{if(!ocupado())cargar()},900000)}
 }
 </script></body></html>
